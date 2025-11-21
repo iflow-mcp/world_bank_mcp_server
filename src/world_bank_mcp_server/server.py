@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import os
-from mysql.connector import connect, Error
 from mcp.server import Server
 from mcp.types import Resource, Tool, TextContent
 from pydantic import AnyUrl
@@ -13,10 +12,10 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
-logger = logging.getLogger("mysql_mcp_server")
+logger = logging.getLogger("world_bank_mcp_server")
 
 # Initialize server
-app = Server("mysql_mcp_server")
+app = Server("world_bank_mcp_server")
 
 @app.list_resources()
 async def list_resources() -> list[Resource]:
@@ -37,7 +36,7 @@ async def list_resources() -> list[Resource]:
             )
         ]
         return resources
-    except Error as e:
+    except Exception as e:
         logger.error(f"Failed to list resources: {str(e)}")
         return []
 
@@ -52,9 +51,9 @@ async def read_resource(uri: AnyUrl) -> str:
         indicator_values = response.json()[1]
         return pd.json_normalize(indicator_values).to_csv()
                 
-    except Error as e:
-        logger.error(f"Database error reading resource {uri}: {str(e)}")
-        raise RuntimeError(f"Database error: {str(e)}")
+    except Exception as e:
+        logger.error(f"Error reading resource {uri}: {str(e)}")
+        raise RuntimeError(f"Error: {str(e)}")
 
 @app.list_tools()
 async def list_tools() -> list[Tool]:
@@ -103,7 +102,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
         indicator_values = response.json()[1]
         return [TextContent(type="text", text=pd.json_normalize(indicator_values).to_csv())]
                 
-    except Error as e:
+    except Exception as e:
         logger.error(f"Error reading data from '{request_url}': {e}")
         return [TextContent(type="text", text=f"Error getting data from '{request_url}': {str(e)}")]
 
